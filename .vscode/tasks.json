@@ -1,0 +1,65 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Sync to VM",
+      "type": "shell",
+      "command": "sshpass",
+      "args": [
+        "-p", "student",
+        "rsync",
+        "-az",
+        "--delete",
+        // не переносим локальные бинарники/объектники macOS, чтобы не затирать ELF на VM
+        "--exclude", "src/app",
+        "--exclude", "src/*.o",
+        "${workspaceFolder}/",
+        "-e",
+        "ssh -p 5555",
+        "user@127.0.0.1:/home/user/test/"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build on VM",
+      "type": "shell",
+      "dependsOn": "Sync to VM",
+      "command": "sshpass",
+      "args": [
+        "-p", "student",
+        "ssh",
+        "-p", "5555",
+        "user@127.0.0.1",
+        // принудительная пересборка на VM, чтобы гарантировать ELF
+        "cd /home/user/test && make -j rebuild"
+      ],
+      "problemMatcher": ["$gcc"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Clean on VM",
+      "type": "shell",
+      "command": "sshpass",
+      "args": [
+        "-p", "student",
+        "ssh",
+        "-p", "5555",
+        "user@127.0.0.1",
+        "cd /home/user/test && make clean"
+      ]
+    },
+    {
+      "label": "Run on VM",
+      "type": "shell",
+      "command": "ssh",
+      "args": [
+        "-p", "5555",
+        "user@127.0.0.1",
+        "/home/user/test/src/app"
+      ]
+    }
+  ]
+}

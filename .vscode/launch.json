@@ -1,0 +1,36 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug remote over ssh",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "/home/user/test/src/app",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "/home/user/test",
+      "environment": [],
+      "externalConsole": false,
+      "preLaunchTask": "Build on VM",
+      "pipeTransport": {
+        "pipeCwd": "${workspaceFolder}",
+        "pipeProgram": "sshpass",
+        "pipeArgs": [
+          "-p", "student",
+          "ssh",
+          "-p", "5555",
+          "user@127.0.0.1"
+        ]
+      },
+      "sourceFileMap": {
+        "/home/user/test/src": "${workspaceFolder}/src"
+      },
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "setupCommands": [
+        { "description": "Enable pretty-printing for gdb", "text": "-enable-pretty-printing", "ignoreFailures": true },
+        { "description": "Set Disassembly Flavor to Intel", "text": "-gdb-set disassembly-flavor intel", "ignoreFailures": true }
+      ]
+    }
+  ]
+}
